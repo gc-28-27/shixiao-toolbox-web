@@ -1,0 +1,562 @@
+/* ============================================================
+   拾效工具箱 · Web 版
+   设计令牌与全局样式
+   ============================================================ */
+:root {
+  --primary: #1769e0;
+  --primary-dark: #0f52b8;
+  --primary-soft: #eaf2ff;
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --text: #1f2329;
+  --text-2: #4e5969;
+  --text-3: #8f959e;
+  --border: #e5e8eb;
+  --success: #00a870;
+  --danger: #f53f3f;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --shadow: 0 2px 12px rgba(31, 35, 41, 0.04);
+  --shadow-lg: 0 8px 30px rgba(31, 35, 41, 0.1);
+  --app-max: 560px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: #e9edf2;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ------------------------------------------------------------
+   应用外框：移动端满屏，桌面端居中成手机视图 + 背景
+   ------------------------------------------------------------ */
+.app-shell {
+  position: relative;
+  width: 100%;
+  max-width: var(--app-max);
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+@media (min-width: 600px) {
+  .app-shell {
+    min-height: calc(100vh - 40px);
+    margin: 20px auto;
+    border-radius: 28px;
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+/* ------------------------------------------------------------
+   顶部导航栏
+   ------------------------------------------------------------ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: calc(56px + var(--safe-top));
+  padding: var(--safe-top) 16px 0;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar.hidden {
+  display: none;
+}
+
+.topbar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -8px;
+  border-radius: 12px;
+  color: var(--text);
+  transition: background 0.15s;
+}
+
+.topbar-btn:active {
+  background: var(--bg);
+}
+
+.topbar-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.topbar-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.topbar-spacer {
+  flex: 1;
+}
+
+.topbar-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--text-2);
+  transition: background 0.15s;
+}
+
+.topbar-action:active {
+  background: var(--bg);
+}
+
+.topbar-action svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ------------------------------------------------------------
+   视图容器与页面
+   ------------------------------------------------------------ */
+.view {
+  min-height: calc(100vh - 56px - var(--safe-top));
+  padding-bottom: calc(24px + var(--safe-bottom));
+}
+
+.page {
+  padding: 28px 20px 12px;
+}
+
+/* ------------------------------------------------------------
+   首页
+   ------------------------------------------------------------ */
+.hero {
+  margin-bottom: 28px;
+}
+
+.hero-eyebrow {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+}
+
+.hero-name {
+  margin-top: 12px;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.hero-greeting {
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.overview {
+  display: flex;
+  align-items: center;
+  padding: 22px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.overview-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.overview-divider {
+  width: 1px;
+  height: 40px;
+  background: var(--border);
+}
+
+.overview-num {
+  color: var(--primary);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-label {
+  margin-top: 6px;
+  color: var(--text-3);
+  font-size: 12px;
+  text-align: center;
+}
+
+.section-title {
+  display: block;
+  margin: 32px 2px 16px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 480px) {
+  .tool-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.tool-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: left;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s;
+}
+
+.tool-card:hover {
+  transform: translateY(-2px);
+  border-color: #cddcf5;
+  box-shadow: 0 8px 24px rgba(23, 105, 224, 0.1);
+}
+
+.tool-card:active {
+  transform: translateY(0);
+}
+
+.tool-card.soon {
+  opacity: 0.62;
+}
+
+.tool-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.tool-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.tool-title {
+  display: block;
+  margin-top: 18px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.tool-desc {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-3);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.tool-soon-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-3);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.tip-card {
+  display: flex;
+  flex-direction: column;
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--primary-soft);
+}
+
+.tip-title {
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tip-text {
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.tip-status {
+  margin-top: 12px;
+  color: var(--success);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------
+   底部标签栏
+   ------------------------------------------------------------ */
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  width: 100%;
+  max-width: var(--app-max);
+  height: calc(58px + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 600px) {
+  .tabbar {
+    bottom: 20px;
+    border-radius: 0 0 28px 28px;
+  }
+}
+
+.tabbar.hidden {
+  display: none;
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--text-3);
+  font-size: 10.5px;
+  transition: color 0.15s;
+}
+
+.tab-item.active {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.tab-item svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ------------------------------------------------------------
+   计算器
+   ------------------------------------------------------------ */
+.calc-display {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 150px;
+  padding: 24px 22px;
+  border-radius: var(--radius);
+  background: #1f2329;
+  color: #fff;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-shadow: var(--shadow);
+}
+
+.calc-expression {
+  min-height: 22px;
+  color: #8f959e;
+  font-size: 15px;
+  text-align: right;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.calc-result {
+  margin-top: 10px;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: right;
+  word-break: break-all;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 360px) {
+  .calc-result {
+    font-size: 38px;
+  }
+}
+
+.calc-keypad {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.calc-key {
+  height: 62px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  transition: transform 0.08s, background 0.15s;
+  user-select: none;
+}
+
+.calc-key:hover {
+  background: #f0f3f8;
+}
+
+.calc-key:active {
+  transform: scale(0.95);
+}
+
+.calc-key.function {
+  background: #e9ebee;
+  color: var(--text-2);
+  font-size: 18px;
+}
+
+.calc-key.function:hover {
+  background: #dfe2e7;
+}
+
+.calc-key.operator {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 24px;
+}
+
+.calc-key.operator:hover,
+.calc-key.operator.active {
+  background: #d6e6ff;
+}
+
+.calc-key.equals {
+  background: var(--primary);
+  color: #fff;
+}
+
+.calc-key.equals:hover {
+  background: var(--primary-dark);
+}
+
+.calc-key.wide {
+  grid-column: span 2;
+}
+
+.calc-hint {
+  display: block;
+  margin-top: 20px;
+  color: var(--text-3);
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------
+   通用：空状态 / 轻提示
+   ------------------------------------------------------------ */
+.empty-hint {
+  padding: 60px 20px;
+  color: var(--text-3);
+  font-size: 14px;
+  text-align: center;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(80px + var(--safe-bottom));
+  z-index: 200;
+  transform: translate(-50%, 12px);
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: rgba(31, 35, 41, 0.9);
+  color: #fff;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ------------------------------------------------------------
+   桌面端提示（PWA 添加到桌面等，预留）
+   ------------------------------------------------------------ */
+.footer-note {
+  margin-top: 28px;
+  color: var(--text-3);
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.7;
+}
