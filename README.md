@@ -42,7 +42,8 @@
 
 ```
 .
-├── index.html                  首页 / 工具入口
+├── public/                     静态资源目录（部署内容）
+│   └── index.html              首页 / 工具入口
 ├── css/                        样式
 ├── js/                         工具逻辑与本地存储
 │   ├── storage.js              本地存储数据层
@@ -50,6 +51,7 @@
 │   └── devtools.js             开发者工具纯函数
 ├── sw.js                       Service Worker（离线缓存）
 ├── manifest.json               PWA 配置（可添加到桌面）
+├── wrangler.jsonc              Cloudflare Workers 部署配置
 ├── .github/workflows/deploy.yml GitHub Actions 自动部署
 └── CHANGELOG.md                版本更新日志
 ```
@@ -59,11 +61,14 @@
 `.github/workflows/deploy.yml` 会在每次 push 到 `main` 分支后：
 
 1. 检出代码
-2. 用 Cloudflare API Token 部署到 Cloudflare Pages
+2. 用 Cloudflare API Token 通过 `wrangler deploy` 部署到 Cloudflare Workers（静态资源项目）
+
+> Cloudflare 已将 Pages 合并进 Workers 体系，新项目用 Workers 静态资源方式部署。
+> `wrangler.jsonc` 中的 `assets.directory` 指向 `public/`，即实际发布的目录。
 
 首次使用需在 GitHub 仓库 `Settings → Secrets and variables → Actions` 配置两个 Secret：
 
-- `CLOUDFLARE_API_TOKEN`：Cloudflare API Token（权限：Account → Cloudflare Pages → Edit）
+- `CLOUDFLARE_API_TOKEN`：Cloudflare API Token（权限：Account → Cloudflare Pages → Edit + Workers → Edit）
 - `CLOUDFLARE_ACCOUNT_ID`：Cloudflare 账户 ID
 
 配置好后，之后每次 `git push` 都会自动上线。
@@ -71,7 +76,7 @@
 ## 本地运行
 
 ```bash
-# 任意静态服务器即可，例如
-python -m http.server 8080
+# 在 public/ 目录下启动静态服务器，例如
+cd public && python -m http.server 8080
 # 浏览器打开 http://localhost:8080
 ```

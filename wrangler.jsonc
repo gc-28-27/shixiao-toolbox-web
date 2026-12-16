@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shixiao-toolbox-web",
+  // Set to today's date
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./public"
+  }
+}
