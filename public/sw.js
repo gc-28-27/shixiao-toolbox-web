@@ -3,7 +3,7 @@
    预缓存应用外壳，实现离线可用。静态资源走缓存优先，
    导航请求走网络优先并回退到缓存首页（保证更新及时）。
    ============================================================ */
-var CACHE = 'shixiao-web-v0.2.0';
+var CACHE = 'shixiao-web-v0.3.0';
 var PRECACHE = [
   './',
   './index.html',
@@ -53,21 +53,18 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // 静态资源：缓存优先，后台更新
+  // 静态资源：网络优先（保证更新即时生效），失败回退缓存（离线可用）
   event.respondWith(
-    caches.match(request).then(function (cached) {
-      var network = fetch(request).then(function (response) {
-        if (response && response.status === 200) {
-          var copy = response.clone();
-          caches.open(CACHE).then(function (cache) {
-            cache.put(request, copy);
-          });
-        }
-        return response;
-      }).catch(function () {
-        return cached;
-      });
-      return cached || network;
+    fetch(request).then(function (response) {
+      if (response && response.status === 200) {
+        var copy = response.clone();
+        caches.open(CACHE).then(function (cache) {
+          cache.put(request, copy);
+        });
+      }
+      return response;
+    }).catch(function () {
+      return caches.match(request);
     })
   );
 });

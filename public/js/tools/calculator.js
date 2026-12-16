@@ -21,43 +21,17 @@
       lastOperand: null,
     };
 
-    root.innerHTML =
-      '<section class="page">' +
-        '<div class="calc-display">' +
-          '<span class="calc-expression" id="calc-expression"></span>' +
-          '<span class="calc-result" id="calc-result">0</span>' +
-        '</div>' +
-        '<div class="calc-keypad" id="calc-keypad">' +
-          key('C', 'function', 'data-act="clear"') +
-          key('⌫', 'function', 'data-act="backspace"') +
-          key('%', 'function', 'data-act="percent"') +
-          key('÷', 'operator', 'data-op="÷"') +
-          key('7', '', 'data-num="7"') + key('8', '', 'data-num="8"') +
-          key('9', '', 'data-num="9"') + key('×', 'operator', 'data-op="×"') +
-          key('4', '', 'data-num="4"') + key('5', '', 'data-num="5"') +
-          key('6', '', 'data-num="6"') + key('−', 'operator', 'data-op="-"') +
-          key('1', '', 'data-num="1"') + key('2', '', 'data-num="2"') +
-          key('3', '', 'data-num="3"') + key('+', 'operator', 'data-op="+"') +
-          key('0', 'wide', 'data-num="0"') +
-          key('.', '', 'data-act="dot"') +
-          key('=', 'equals', 'data-act="equals"') +
-        '</div>' +
-        '<span class="calc-hint">支持加减乘除与百分号，结果保留小数<br>也可用键盘输入数字、运算符、Enter 与退格键</span>' +
-      '</section>';
-
+    // 键盘与屏幕已在 index.html 静态骨架中，这里只取引用
     var resultEl = document.getElementById('calc-result');
     var exprEl = document.getElementById('calc-expression');
     var keypad = document.getElementById('calc-keypad');
-
-    function key(label, cls, attrs) {
-      return '<button class="calc-key ' + cls + '" ' + attrs + '>' + label + '</button>';
-    }
+    if (!resultEl || !exprEl || !keypad) return function () {};
 
     function paint() {
       resultEl.textContent = state.display;
       exprEl.textContent = state.expression;
       // 运算符高亮当前选中的那个
-      var opBtns = keypad.querySelectorAll('.calc-key.operator');
+      var opBtns = keypad.querySelectorAll('.calc-key.op');
       for (var i = 0; i < opBtns.length; i += 1) {
         var isActive = state.operator !== '' && !state.waiting &&
           opBtns[i].getAttribute('data-op') === state.operator;
