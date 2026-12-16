@@ -1,6 +1,6 @@
 /* ============================================================
    拾效工具箱 · Web 版
-   路由控制（操作 index.html 里的静态骨架）/ 首页数据 / 轻提示
+   路由控制（hash）/ 首页数据 / 工具按需挂载 / 全局轻提示与剪贴板
    ============================================================ */
 (function (global) {
   'use strict';
@@ -8,24 +8,30 @@
   var todoStore = global.Storage.createLocalItemStore({ storageKey: 'toolbox-todo-list' });
   var checkinStore = global.Storage.createLocalItemStore({ storageKey: 'toolbox-checkin-list' });
 
-  var viewHome, viewCalc, viewOther, otherTitle, navLinks, toastEl, toastTimer;
-  var calcCleanup = null;
-  var calcBooted = false;
+  // 工具路由表：name -> { viewId, title, nav }
+  var TOOLS = {
+    calculator: { view: 'view-calculator', nav: '' },
+    todo: { view: 'view-todo', nav: 'todo' },
+    checkin: { view: 'view-checkin', nav: 'checkin' },
+    pomodoro: { view: 'view-pomodoro', nav: '' },
+    converter: { view: 'view-converter', nav: '' },
+    datecalc: { view: 'view-datecalc', nav: '' },
+    random: { view: 'view-random', nav: '' },
+    qrcode: { view: 'view-qrcode', nav: '' },
+    devtools: { view: 'view-devtools', nav: '' },
+    invisible: { view: 'view-invisible', nav: '' },
+    profile: { view: 'view-profile', nav: 'profile' },
+  };
+
+  var toastEl, toastTimer;
+  var cleanups = {};   // name -> cleanup fn
+  var mounted = {};    // name -> true
+  var currentTool = null;
+  var allViews = [];
 
   function init() {
-    viewHome = document.getElementById('view-home');
-    viewCalc = document.getElementById('view-calculator');
-    viewOther = document.getElementById('view-other');
-    otherTitle = document.getElementById('other-title');
-    navLinks = document.querySelectorAll('.nav-link');
     toastEl = document.getElementById('toast');
-
-    document.querySelectorAll('.tool-card:not(.ready)').forEach(function (card) {
-      card.addEventListener('click', function () { showToast('这个工具即将上线，敬请期待'); });
-    });
-
-    var installBtn = document.getElementById('install-btn');
-    if (installBtn) installBtn.addEventListener('click', onInstall);
+    allViews = Array.prototype.slice.call(document.querySelectorAll('.view'));
 
     global.addEventListener('hashchange', render);
     render();
@@ -48,44 +54,63 @@
   function render() {
     var route = parseRoute();
 
-    // 清理上一个工具的事件
-    if (typeof calcCleanup === 'function') {
-      try { calcCleanup(); } catch (e) {}
-      calcCleanup = null;
+    // 清理上一个工具的定时器/监听
+    if (currentTool && typeof cleanups[currentTool] === 'function') {
+      try { cleanups[currentTool](); } catch (e) {}
+      cleanups[currentTool] = null;
     }
 
-    viewHome.hidden = true;
-    viewCalc.hidden = true;
-    viewOther.hidden = true;
+    allViews.forEach(function (v) { v.hidden = true; });
 
     if (route.name === 'home') {
-      viewHome.hidden = false;
+      document.getElementById('view-home').hidden = false;
       setActiveNav('home');
+      currentTool = null;
       loadOverview();
-    } else if (route.name === 'calculator') {
-      viewCalc.hidden = false;
-      setActiveNav('');
-      if (!calcBooted && global.Tools && global.Tools.calculator) {
-        calcCleanup = global.Tools.calculator.mount(viewCalc) || null;
-        calcBooted = true;
+    } else if (TOOLS[route.name]) {
+      var cfg = TOOLS[route.name];
+      var view = document.getElementById(cfg.view);
+      if (view) view.hidden = false;
+      setActiveNav(cfg.nav);
+      currentTool = route.name;
+      if (!mounted[route.name] && global.Tools && global.Tools[route.name]) {
+        try {
+          var cleanup = global.Tools[route.name].mount(view);
+          if (typeof cleanup === 'function') cleanups[route.name] = cleanup;
+          mounted[route.name] = true;
+        } catch (err) {
+          view.innerHTML = '<div class="tool-header"><h1>加载失败</h1><p>' + String(err && err.message || err) + '</p></div>';
+        }
+      } else if (mounted[route.name] && route.name === 'todo' && global.Tools.todo) {
+        // 待办/打卡返回时刷新数据
+        refreshMount(route.name, view);
+      } else if (mounted[route.name] && route.name === 'checkin' && global.Tools.checkin) {
+        refreshMount(route.name, view);
       }
     } else {
-      viewOther.hidden = false;
-      otherTitle.textContent = titleFor(route.name);
-      setActiveNav(route.name);
+      document.getElementById('view-home').hidden = false;
+      setActiveNav('home');
+      currentTool = null;
     }
 
     global.scrollTo(0, 0);
   }
 
-  function titleFor(key) {
-    var map = { todo: '待办清单', checkin: '每日打卡', profile: '我的' };
-    return map[key] || '敬请期待';
+  // 数据类工具返回时重新挂载以保证数据最新（简单可靠，代价是重建 DOM）
+  function refreshMount(name, view) {
+    if (typeof cleanups[name] === 'function') { try { cleanups[name](); } catch (e) {} }
+    if (global.Tools[name]) {
+      try {
+        var cleanup = global.Tools[name].mount(view);
+        if (typeof cleanup === 'function') cleanups[name] = cleanup;
+      } catch (e) {}
+    }
   }
 
   function setActiveNav(key) {
-    navLinks.forEach(function (link) {
-      link.classList.toggle('active', link.getAttribute('data-nav') === key);
+    var links = document.querySelectorAll('.nav-link');
+    links.forEach(function (link) {
+      link.classList.toggle('active', key !== '' && link.getAttribute('data-nav') === key);
     });
   }
 
@@ -104,52 +129,57 @@
     var el = document.getElementById(id);
     if (el) el.textContent = text;
   }
-
-  function formatDate(date) {
-    return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
-  }
+  function formatDate(date) { return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()); }
   function pad(v) { return v < 10 ? '0' + v : String(v); }
-
   function calcStreak(dates) {
-    if (dates.length === 0) return 0;
-    var dateSet = {};
-    dates.forEach(function (d) { dateSet[d] = true; });
+    if (!dates.length) return 0;
+    var set = {}; dates.forEach(function (d) { set[d] = true; });
     var cursor = new Date();
-    if (!dateSet[formatDate(cursor)]) {
-      cursor.setDate(cursor.getDate() - 1);
-      if (!dateSet[formatDate(cursor)]) return 0;
-    }
-    var streak = 0;
-    while (dateSet[formatDate(cursor)]) {
-      streak += 1;
-      cursor.setDate(cursor.getDate() - 1);
-    }
-    return streak;
+    if (!set[formatDate(cursor)]) { cursor.setDate(cursor.getDate() - 1); if (!set[formatDate(cursor)]) return 0; }
+    var n = 0;
+    while (set[formatDate(cursor)]) { n += 1; cursor.setDate(cursor.getDate() - 1); }
+    return n;
   }
 
-  var deferredPrompt = null;
-  global.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferredPrompt = e;
-  });
-  function onInstall() {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      deferredPrompt = null;
-    } else {
-      showToast('请用浏览器的「添加到主屏幕」菜单安装');
-    }
-  }
-
+  // ---------- 全局工具方法 ----------
   function showToast(message) {
     if (!toastEl) return;
     toastEl.textContent = message;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2000);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+  function copyText(text, successMsg) {
+    if (!text) { showToast('没有可复制的内容'); return; }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(successMsg || '已复制'); }
+      catch (e) { showToast('复制失败，请手动选择'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && global.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { showToast(successMsg || '已复制'); }).catch(fallback);
+    } else fallback();
   }
 
-  global.App = { showToast: showToast };
+  var deferredPrompt = null;
+  global.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredPrompt = e; });
+  function onInstall() {
+    if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+    else showToast('请用浏览器的「添加到主屏幕」菜单安装');
+  }
+  var installBtn = document.getElementById('install-btn');
+  if (installBtn) installBtn.addEventListener('click', onInstall);
+
+  global.App = {
+    toast: showToast,
+    showToast: showToast,
+    copy: copyText,
+    confirm: function (msg) { return global.confirm(msg); },
+    refreshOverview: loadOverview,
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

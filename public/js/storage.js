@@ -15,7 +15,10 @@
 
   var idCounter = 0;
 
-  function createLocalItemStore(storageKey) {
+  function createLocalItemStore(options) {
+    // 兼容两种传法：createLocalItemStore('key') 与 createLocalItemStore({ storageKey: 'key' })
+    // 小程序版 item-store 用对象传法，Web 早期代码两种都出现过，这里统一兼容。
+    var storageKey = typeof options === 'string' ? options : (options && options.storageKey);
     if (typeof storageKey !== 'string' || storageKey.trim() === '') {
       throw new TypeError('storageKey 不能为空');
     }
